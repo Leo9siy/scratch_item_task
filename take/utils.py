@@ -1,10 +1,9 @@
-from dataclasses import dataclass
-from decimal import Decimal
+from dataclasses import dataclass, asdict
 
 import requests
 from bs4 import BeautifulSoup
-import re
 
+from take.models import Good, Characteristic, Photo
 
 URL = "https://brain.com.ua/ukr/Mobilniy_telefon_Apple_iPhone_16_Pro_Max_256GB_Black_Titanium-p1145443.html"
 
@@ -26,8 +25,51 @@ class Item:
     characteristics: list[str]
 
 
+def save_results():
+    item = getItem(URL)
+
+    if item:
+        try:
+            characteristics = []
+
+            for character in item.characteristics:
+                characteristic = Characteristic(name=character)
+                characteristics.append(characteristic)
+
+                characteristic.save()
+
+            good = Good(
+                title = item.title,
+                color = item.color,
+                memory = item.memory,
+                seller = item.seller,
+                price = item.price,
+                lower_price = item.lower_price,
+
+                code = item.code,
+                reviews_count = item.reviews_count,
+                seria_num = item.seria_num,
+                diagonal_screen = item.diagonal_screen,
+                screen_resolution = item.screen_resolution,
+            )
+
+            good.save()
+            good.characteristics.set(characteristics)
+
+
+            for link in item.photo_links:
+                photo = Photo(
+                    link=link,
+                    item=good
+                )
+                photo.save()
+
+        except Exception as e:
+            print(e)
+
+
 def getItem(url: str) -> Item | None:
-    response = requests.get(URL)
+    response = requests.get(url)
 
     try:
         response.raise_for_status()
@@ -65,7 +107,7 @@ def getItem(url: str) -> Item | None:
         price_text, lower_price_text = lower_price_text, price_text
 
     photo_elements = page_parser.select("img.br-main-img")
-    links = [photo_element["src"] for photo_element in photo_elements]
+    photo_links = [photo_element["src"] for photo_element in photo_elements]
 
     code_element = page_parser.select_one(".br-pr-code-val")
     code_text = code_element.text if code_element else None
@@ -106,20 +148,17 @@ def getItem(url: str) -> Item | None:
     ]
 
     return Item(
-        title_text,
-        color,
-        memory_text,
-        seller_text,
-        int(price_text),
-        int(lower_price_text) if lower_price_text else None,
-        links,
-        code_text,
-        count_of_reviews,
-        seria_nummer,
-        diagonal_screen,
-        screen_resolution,
-        characteristics,
+        title=title_text,
+        color=color,
+        memory=memory_text,
+        seller=seller_text,
+        price=int(price_text),
+        lower_price=int(lower_price_text) if lower_price_text else None,
+        photo_links=photo_links,
+        code=code_text,
+        reviews_count=count_of_reviews,
+        seria_num=seria_nummer,
+        diagonal_screen=diagonal_screen,
+        screen_resolution=screen_resolution,
+        characteristics=characteristics,
     )
-
-
-print(getItem(URL))

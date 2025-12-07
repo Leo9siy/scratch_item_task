@@ -1,20 +1,40 @@
 from django.db import models
+from django.db.models import CASCADE
+
+
+class Photo(models.Model):
+    link = models.URLField(unique=True)
+    item = models.ForeignKey("Good", on_delete=CASCADE, related_name="photos")
+
+    class Meta:
+        db_table = "photos"
+
+
+class Characteristic(models.Model):
+    name = models.CharField(unique=True)
+
+    class Meta:
+        db_table = "characters"
 
 
 class Good(models.Model):
-    title: str
-    color: str
-    memory: str
-    seller: str
-    price: int
-    lower_price: int | None
-    photo_links: list[str]
-    code: str
-    reviews_count: str
-    seria_num: str
-    diagonal_screen: str
-    screen_resolution: str
-    characteristics: list[str]
+    title = models.CharField(max_length=100)
+    color = models.CharField(max_length=100)
+    memory = models.CharField(max_length=100)
+    seller = models.CharField(max_length=100)
+    price = models.DecimalField(max_digits=16, decimal_places=2)
+    lower_price = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
+
+    code = models.CharField(max_length=100)
+    reviews_count = models.CharField(max_length=100)
+    seria_num = models.CharField(max_length=100)
+    diagonal_screen = models.CharField(max_length=100)
+    screen_resolution = models.CharField(max_length=100)
+
+    characteristics = models.ManyToManyField(Characteristic, related_name="goods")
+
+    class Meta:
+        db_table = "Good"
 
     def __str__(self):
         return self.title
