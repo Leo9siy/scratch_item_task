@@ -2,7 +2,8 @@ URL = "https://brain.com.ua/ukr/Mobilniy_telefon_Apple_iPhone_16_Pro_Max_256GB_B
 
 def save_results():
     dict_item = getItem(URL)
-
+    pprint(dict_item)
+    
     if dict_item:
         characteristics = []
 
