@@ -3,34 +3,34 @@ from django.db.models import CASCADE
 
 
 class Photo(models.Model):
-    link = models.URLField(unique=True)
-    item = models.ForeignKey("Item", on_delete=CASCADE, related_name="photos")
+    link = models.URLField(unique=True, null=True, blank=True)
+    item = models.ForeignKey("Item", on_delete=CASCADE, related_name="photos", null=True, blank=True)
 
     class Meta:
         db_table = "photos"
 
 
 class Characteristic(models.Model):
-    name = models.CharField(unique=True)
-    value = models.CharField()
+    name = models.CharField(max_length=255, unique=True, null=True, blank=True)
+    value = models.CharField(max_length=255, null=True, blank=True)
 
     class Meta:
         db_table = "characters"
 
 
 class Item(models.Model):
-    title = models.CharField(max_length=100)
-    color = models.CharField(max_length=100)
-    memory = models.CharField(max_length=100)
-    seller = models.CharField(max_length=100)
-    price = models.DecimalField(max_digits=16, decimal_places=2)
+    title = models.CharField(max_length=100, null=True, blank=True)
+    colour = models.CharField(max_length=100, null=True, blank=True)
+    memory = models.CharField(max_length=100, null=True, blank=True)
+    seller = models.CharField(max_length=100, null=True, blank=True)
+    price = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
     lower_price = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
 
-    code = models.CharField(max_length=100)
-    reviews_count = models.CharField(max_length=100)
-    seria_num = models.CharField(max_length=100)
-    diagonal_screen = models.CharField(max_length=100)
-    screen_resolution = models.CharField(max_length=100)
+    code = models.CharField(max_length=100, null=True, blank=True)
+    reviews_count = models.CharField(max_length=100, null=True, blank=True)
+    seria_num = models.CharField(max_length=100, null=True, blank=True)
+    diagonal_screen = models.CharField(max_length=100, null=True, blank=True)
+    screen_resolution = models.CharField(max_length=100, null=True, blank=True)
     
     characteristics = models.ManyToManyField(Characteristic, related_name="items")
 

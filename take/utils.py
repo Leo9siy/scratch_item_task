@@ -11,16 +11,16 @@ def save_results():
     
     if dict_item:
         characteristics = []
-
-        for name, value in dict_item["characteristics"]:
-            characteristic = Characteristic(name=name, value=value)
-            characteristics.append(characteristic)
-
-            characteristic.save()
+        #
+        # for name, value in dict_item["characteristics"].items():
+        #     characteristic = Characteristic(name=name, value=value)
+        #     characteristics.append(characteristic)
+        #
+        #     characteristic.save(force_insert=True)
 
         item = Item(
             title = dict_item["title"],
-            color = dict_item["color"],
+            colour = dict_item["colour"],
             memory = dict_item["memory"],
             seller = dict_item["seller"],
             price = dict_item["price"],
@@ -33,7 +33,7 @@ def save_results():
             screen_resolution = dict_item["screen_resolution"],
         )
 
-        item.save()
+        item.save(force_insert=True)
         item.characteristics.set(characteristics)
 
 
@@ -42,4 +42,4 @@ def save_results():
                 link=link,
                 item=item
             )
-            photo.save()
+            photo.save(force_insert=True)

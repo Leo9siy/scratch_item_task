@@ -4,11 +4,17 @@ from bs4 import BeautifulSoup
 
 def search_tag(page_parser, block: str, name: str) -> str | None:
     for element in page_parser.select(block):
-        element1 = element.select_one("div > div > span")
-        element2 = element.select_one("div > div > span:nth-of-type(2) > a")
 
-        if element1 and element1.get_text(strip=True) == name:
-                return element2.get_text(strip=True) if element2 else None
+        for inside in element.select("div"):
+
+            element1 = inside.select_one("div > span")
+            element2 = inside.select_one("div > span:nth-of-type(2)")
+
+            if element1 and element1.get_text(strip=True).find(name) != -1:
+                if element2.select("a"):
+                    return element2.select_one("a").get_text(strip=True) if element2 else None
+                else:
+                    return element2.get_text(strip=True) if element2 else None
 
 
 def collect_tags(page_parser, block: str,
@@ -16,6 +22,7 @@ def collect_tags(page_parser, block: str,
                  second_element="div > div > span:nth-of-type(2) > a"
 ) -> dict | None:
     chars = {}
+
     for element in page_parser.select(block):
         # element1 = element.select("div > div > span")
         # element2 = element.select("div > div > span:nth-of-type(2) > a")
@@ -77,7 +84,7 @@ def getItem(url: str) -> dict | None:
         else None
     )
 
-    seria_nummer = search_tag(page_parser, "div.br-pr-chr-item", "Штрихкод")
+    seria_nummer = search_tag(page_parser, "div.br-pr-chr-item", "Штрих")
 
     diagonal_screen = search_tag(page_parser, "div.br-pr-chr-item", "Діагональ екрану")
 
@@ -90,8 +97,8 @@ def getItem(url: str) -> dict | None:
         "colour": colour,
         "memory": memory_text,
         "seller": seller_text,
-        "price": double(price_text),
-        "lower_price": double(lower_price_text) if lower_price_text else None,
+        "price": float(price_text) if price_element else None,
+        "lower_price": float(lower_price_text) if lower_price_text else None,
         "photo_links": photo_links,
         "code": code_text,
         "reviews_count": count_of_reviews,
