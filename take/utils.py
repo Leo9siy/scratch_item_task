@@ -1,3 +1,8 @@
+from pprint import pprint
+
+from modules.item_parser import getItem
+from take.models import Photo, Item, Characteristic
+
 URL = "https://brain.com.ua/ukr/Mobilniy_telefon_Apple_iPhone_16_Pro_Max_256GB_Black_Titanium-p1145443.html"
 
 def save_results():
@@ -13,28 +18,28 @@ def save_results():
 
             characteristic.save()
 
-        good = Good(
-            title = item.title,
-            color = item.color,
-            memory = item.memory,
-            seller = item.seller,
-            price = item.price,
-            lower_price = item.lower_price,
+        item = Item(
+            title = dict_item["title"],
+            color = dict_item["color"],
+            memory = dict_item["memory"],
+            seller = dict_item["seller"],
+            price = dict_item["price"],
+            lower_price = dict_item["lower_price"],
 
-            code = item.code,
-            reviews_count = item.reviews_count,
-            seria_num = item.seria_num,
-            diagonal_screen = item.diagonal_screen,
-            screen_resolution = item.screen_resolution,
+            code = dict_item["code"],
+            reviews_count = dict_item["reviews_count"],
+            seria_num = dict_item["seria_num"],
+            diagonal_screen = dict_item["diagonal_screen"],
+            screen_resolution = dict_item["screen_resolution"],
         )
 
-        good.save()
-        good.characteristics.set(characteristics)
+        item.save()
+        item.characteristics.set(characteristics)
 
 
-        for link in item.photo_links:
+        for link in dict_item["photo_links"]:
             photo = Photo(
                 link=link,
-                item=good
+                item=item
             )
             photo.save()

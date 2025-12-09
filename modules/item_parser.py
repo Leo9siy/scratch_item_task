@@ -1,9 +1,5 @@
-from dataclasses import dataclass, asdict
-
 import requests
 from bs4 import BeautifulSoup
-
-from take.models import Good, Characteristic, Photo
 
 
 def search_tag(page_parser, block: str, name: str) -> str | None:
@@ -32,7 +28,7 @@ def collect_tags(page_parser, block: str,
     return chars
 
 
-def getItem(url: str) -> Item | None:
+def getItem(url: str) -> dict | None:
     response = requests.get(url)
 
     try:
