@@ -11,12 +11,12 @@ def save_results():
     
     if dict_item:
         characteristics = []
-        #
-        # for name, value in dict_item["characteristics"].items():
-        #     characteristic = Characteristic(name=name, value=value)
-        #     characteristics.append(characteristic)
-        #
-        #     characteristic.save(force_insert=True)
+
+        for name, value in dict_item["characteristics"].items():
+            characteristic = Characteristic(name=name, value=value)
+            characteristics.append(characteristic)
+
+            characteristic.save(force_insert=True)
 
         item = Item(
             title = dict_item["title"],

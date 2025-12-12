@@ -12,7 +12,7 @@ def search_tag(page_parser, block: str, name: str) -> str | None:
 
             if element1 and element1.get_text(strip=True).find(name) != -1:
                 if element2.select("a"):
-                    return element2.select_one("a").get_text(strip=True) if element2 else None
+                    return element2.select_one("a").get_text(strip=True)
                 else:
                     return element2.get_text(strip=True) if element2 else None
 
